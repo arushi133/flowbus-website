@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowBus — India's AI-Powered First-Mile Shuttle Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080c12;
+      --bg2: #0d1220;
+      --bg3: #111827;
+      --card: #0f1623;
+      --border: rgba(255,255,255,0.07);
+      --accent: #00e5a0;
+      --accent2: #0aafff;
+      --accent3: #7c3aed;
+      --text: #f0f4ff;
+      --muted: #6b7a99;
+      --muted2: #9aa3b8;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.35;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 5vw;
+      background: rgba(8, 12, 18, 0.8);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted2);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 400;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--accent);
+      color: #080c12;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.825rem;
+      padding: 0.55rem 1.3rem;
+      border-radius: 999px;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 5vw 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+    .hero-glow-1 {
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(0,229,160,0.12) 0%, transparent 70%);
+      top: -150px; left: 50%;
+      transform: translateX(-50%);
+    }
+    .hero-glow-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(10,175,255,0.08) 0%, transparent 70%);
+      bottom: 0; right: -100px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0,229,160,0.08);
+      border: 1px solid rgba(0,229,160,0.2);
+      border-radius: 999px;
+      padding: 0.35rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.4); }
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 6vw, 5.2rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      max-width: 900px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    h1 .highlight {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      color: var(--muted2);
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 300;
+      max-width: 600px;
+      margin: 1.5rem auto 0;
+      line-height: 1.7;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #00c47a);
+      color: #080c12;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.85rem 2rem;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 30px rgba(0,229,160,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 45px rgba(0,229,160,0.45); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.85rem 2rem;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      margin-top: 4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat .val {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-stat .label { color: var(--muted); font-size: 0.8rem; font-weight: 400; margin-top: 0.2rem; }
+    .hero-image-wrapper {
+      width: 100%;
+      max-width: 900px;
+      margin: 4rem auto 0;
+      aspect-ratio: 16/7;
+      background: linear-gradient(135deg, #0d1a2a 0%, #0a1420 50%, #0d2018 100%);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      overflow: hidden;
+      position: relative;
+      animation: fadeUp 0.8s 0.5s ease both;
+    }
+    .hero-image-wrapper img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+    .hero-image-label {
+      position: absolute;
+      bottom: 1rem; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(8,12,18,0.7);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.3rem 1rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    /* placeholder grid inside hero image */
+    .hero-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .hero-placeholder svg { opacity: 0.3; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── SECTION COMMON ─── */
+    section {
+      padding: 6rem 5vw;
+      position: relative;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .section-tag::before {
+      content: '';
+      display: block;
+      width: 18px; height: 1px;
+      background: var(--accent);
+    }
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      max-width: 700px;
+    }
+    h2 .accent { color: var(--accent); }
+    .section-desc {
+      color: var(--muted2);
+      font-size: 1.05rem;
+      font-weight: 300;
+      max-width: 580px;
+      margin-top: 1rem;
+      line-height: 1.75;
+    }
+
+    /* ─── PROBLEM ─── */
+    #problem { background: var(--bg); }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .problem-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.2rem;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .problem-card:hover { border-color: rgba(255,255,255,0.14); transform: translateY(-3px); }
+    .problem-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,80,80,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .problem-card .icon {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .problem-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .problem-card p { color: var(--muted2); font-size: 0.9rem; line-height: 1.7; font-weight: 300; }
+    .problem-stat-block {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(255,80,60,0.06), rgba(255,80,60,0.02));
+      border: 1px solid rgba(255,80,60,0.15);
+      border-radius: 1.2rem;
+      padding: 2rem 2.5rem;
+      display: flex;
+      gap: 3rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .problem-stat .n {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ff6b4a;
+    }
+    .problem-stat .d { color: var(--muted2); font-size: 0.82rem; margin-top: 0.2rem; }
+
+    /* ─── SOLUTION ─── */
+    #solution { background: var(--bg2); }
+    .solution-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+      margin-top: 3.5rem;
+    }
+    .solution-image {
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #0a1a24 0%, #0c1e18 100%);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      overflow: hidden;
+      position: relative;
+    }
+    .solution-image .placeholder-inner {
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .solution-image .glow-dot {
+      position: absolute;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(0,229,160,0.15) 0%, transparent 70%);
+      bottom: -50px; right: -50px;
+      border-radius: 50%;
+    }
+    .solution-features { display: flex; flex-direction: column; gap: 1.5rem; }
+    .sol-feature {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .sol-icon {
+      width: 42px; height: 42px; flex-shrink: 0;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      background: rgba(0,229,160,0.08);
+      border: 1px solid rgba(0,229,160,0.15);
+    }
+    .sol-feature h4 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .sol-feature p { color: var(--muted2); font-size: 0.875rem; font-weight: 300; line-height: 1.65; }
+    .solution-quote {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: rgba(0,229,160,0.04);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 0.75rem 0.75rem 0;
+      font-style: italic;
+      color: var(--muted2);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    #how { background: var(--bg); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.2rem;
+      padding: 2.2rem 1.8rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .step:hover { border-color: rgba(0,229,160,0.2); transform: translateY(-4px); }
+    .step-num {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      color: rgba(0,229,160,0.08);
+      line-height: 1;
+      margin-bottom: 1.2rem;
+    }
+    .step-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+    .step h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .step p { color: var(--muted2); font-size: 0.875rem; line-height: 1.7; font-weight: 300; }
+    .step-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 3rem;
+      color: var(--muted);
+      font-size: 1.2rem;
+    }
+
+    /* ─── MARKET ─── */
+    #market { background: var(--bg2); }
+    .market-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem;
+      margin-top: 3.5rem;
+    }
+    .market-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.2rem;
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s;
+    }
+    .market-card:hover { transform: translateY(-3px); }
+    .market-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .market-card .fig {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.4rem;
+    }
+    .market-card .fig-label { color: var(--muted2); font-size: 0.8rem; font-weight: 400; line-height: 1.5; }
+    .market-bottom {
+      margin-top: 3rem;
+      background: linear-gradient(135deg, rgba(10,175,255,0.05), rgba(0,229,160,0.05));
+      border: 1px solid rgba(10,175,255,0.12);
+      border-radius: 1.2rem;
+      padding: 2.5rem;
+      display: flex;
+      gap: 3rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .market-bottom .text h3 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .market-bottom .text p { color: var(--muted2); font-size: 0.875rem; line-height: 1.7; font-weight: 300; }
+    .tam-pill {
+      background: rgba(0,229,160,0.08);
+      border: 1px solid rgba(0,229,160,0.2);
+      border-radius: 0.75rem;
+      padding: 1.2rem 1.8rem;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .tam-pill .amount {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+    }
+    .tam-pill .label { color: var(--muted); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 0.2rem; }
+
+    /* ─── WHY US ─── */
+    #why { background: var(--bg); }
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .why-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.2rem;
+      padding: 2rem;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .why-card:hover { border-color: rgba(0,229,160,0.2); transform: translateY(-3px); }
+    .why-card .badge {
+      display: inline-block;
+      background: rgba(0,229,160,0.08);
+      border: 1px solid rgba(0,229,160,0.15);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .why-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .why-card p { color: var(--muted2); font-size: 0.875rem; line-height: 1.7; font-weight: 300; }
+    .why-vs {
+      margin-top: 3rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.2rem;
+      overflow: hidden;
+    }
+    .why-vs table { width: 100%; border-collapse: collapse; }
+    .why-vs th {
+      background: rgba(255,255,255,0.03);
+      padding: 1rem 1.5rem;
+      text-align: left;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .why-vs td {
+      padding: 0.9rem 1.5rem;
+      font-size: 0.875rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--muted2);
+    }
+    .why-vs tr:last-child td { border-bottom: none; }
+    .why-vs td:first-child { color: var(--text); font-weight: 500; }
+    .yes { color: var(--accent) !important; font-weight: 600 !important; }
+    .no { color: #ff6b4a !important; }
+
+    /* ─── BUSINESS MODEL ─── */
+    #model { background: var(--bg2); }
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .model-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.2rem;
+      padding: 2rem;
+      position: relative;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .model-card.featured {
+      border-color: rgba(0,229,160,0.3);
+      background: linear-gradient(160deg, rgba(0,229,160,0.06) 0%, var(--card) 60%);
+    }
+    .model-card:hover { transform: translateY(-3px); }
+    .model-card .type {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+    .model-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+    .model-card p { color: var(--muted2); font-size: 0.875rem; line-height: 1.7; font-weight: 300; }
+    .model-card .price {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+      margin-top: 1rem;
+    }
+    .model-card .price span { font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+    .model-unit-econ {
+      margin-top: 3rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.2rem;
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+    .unit-item { text-align: center; }
+    .unit-item .val {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .unit-item .label { color: var(--muted); font-size: 0.78rem; font-weight: 400; margin-top: 0.3rem; }
+
+    /* ─── TRACTION ─── */
+    #traction { background: var(--bg); }
+    .traction-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+      margin-top: 3.5rem;
+    }
+    .traction-numbers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+    .traction-num {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    .traction-num:hover { transform: scale(1.03); }
+    .traction-num .n {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .traction-num .d { color: var(--muted2); font-size: 0.78rem; margin-top: 0.3rem; font-weight: 400; }
+    .traction-milestones { display: flex; flex-direction: column; gap: 1.2rem; }
+    .milestone {
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+    }
+    .milestone-dot {
+      width: 10px; height: 10px; flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 0.4rem;
+      box-shadow: 0 0 10px rgba(0,229,160,0.5);
+    }
+    .milestone-date { color: var(--accent); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; margin-bottom: 0.2rem; }
+    .milestone-text { color: var(--muted2); font-size: 0.875rem; line-height: 1.6; font-weight: 300; }
+
+    /* ─── TEAM ─── */
+    #team { background: var(--bg2); }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .team-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.2rem;
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .team-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.12); }
+    .team-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a2a3a, #0f1f2a);
+      border: 2px solid var(--border);
+      margin: 0 auto 1rem;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .team-card h3 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .team-card .role { color: var(--accent); font-size: 0.78rem; font-weight: 500; margin-bottom: 0.6rem; }
+    .team-card .bio { color: var(--muted2); font-size: 0.78rem; line-height: 1.6; font-weight: 300; }
+    .team-investors {
+      margin-top: 3rem;
+      text-align: center;
+    }
+    .team-investors p { color: var(--muted); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.5rem; }
+    .investor-logos {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+    .investor-logo {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.8rem 1.5rem;
+      color: var(--muted);
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── CTA ─── */
+    #cta {
+      background: var(--bg);
+      padding: 8rem 5vw;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-glow {
+      position: absolute;
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,229,160,0.08) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    #cta h2 { max-width: 700px; margin: 0 auto 1rem; }
+    #cta p { color: var(--muted2); max-width: 500px; margin: 0 auto 2.5rem; font-weight: 300; line-height: 1.7; }
+    .cta-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .cta-contact {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted2);
+      font-size: 0.875rem;
+      margin-top: 1.5rem;
+      justify-content: center;
+    }
+    .cta-contact a { color: var(--accent); text-decoration: none; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .footer-logo span { color: var(--accent); }
+    footer p { color: var(--muted); font-size: 0.8rem; }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { color: var(--muted); font-size: 0.8rem; text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0 auto;
+    }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .problem-grid { grid-template-columns: 1fr; }
+      .solution-layout { grid-template-columns: 1fr; gap: 2.5rem; }
+      .steps { grid-template-columns: 1fr; }
+      .market-grid { grid-template-columns: repeat(2, 1fr); }
+      .why-grid { grid-template-columns: 1fr; }
+      .model-grid { grid-template-columns: 1fr; }
+      .model-unit-econ { grid-template-columns: repeat(2, 1fr); }
+      .traction-layout { grid-template-columns: 1fr; gap: 2.5rem; }
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .why-vs { overflow-x: auto; }
+      nav .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      nav { padding: 1rem 4vw; }
+      .market-grid { grid-template-columns: 1fr 1fr; }
+      .model-unit-econ { grid-template-columns: 1fr 1fr; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .hero-stats { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ────────── NAV ────────── -->
+<nav>
+  <a href="#" class="nav-logo">Flow<span>Bus</span></a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#market">Market</a></li>
+    <li><a href="#traction">Traction</a></li>
+    <li><a href="#team">Team</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Request Deck →</a>
+</nav>
+
+<!-- ────────── HERO ────────── -->
+<section id="hero">
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+
+  <div class="hero-badge">Seed Round Open · ₹12 Cr Target</div>
+
+  <h1>The <span class="highlight">smarter commute</span><br/>India's cities deserve.</h1>
+
+  <p class="hero-sub">FlowBus is India's first AI-powered, on-demand shared EV shuttle network — seamlessly connecting residential neighborhoods to major metro & transit hubs. We're not just solving first-mile; we're giving people their mornings back.</p>
+
+  <div class="hero-actions">
+    <a href="#cta" class="btn-primary">Talk to Our Team</a>
+    <a href="#solution" class="btn-secondary">See How It Works</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="val">450M+</div>
+      <div class="label">Urban commuters in India</div>
+    </div>
+    <div class="hero-stat">
+      <div class="val">₹2.8T</div>
+      <div class="label">Urban mobility market by 2030</div>
+    </div>
+    <div class="hero-stat">
+      <div class="val">40%</div>
+      <div class="label">Commuters lack quality first-mile options</div>
+    </div>
+    <div class="hero-stat">
+      <div class="val">0</div>
+      <div class="label">Scaled AI shuttle solutions exist today</div>
+    </div>
+  </div>
+
+  <div class="hero-image-wrapper">
+    <!-- Replace with your marketing visual -->
+    <div class="hero-placeholder">
+      <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      <span>Hero marketing visual — replace with your image</span>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── PROBLEM ────────── -->
+<section id="problem">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">The Problem</div>
+      <h2>Urban India's first-mile<br/>crisis is <span class="accent">unsolved.</span></h2>
+      <p class="section-desc">Your workday shouldn't start with a stressful, surging, and crowded commute. Yet, for millions in Indian cities, the first and last mile to the metro is exactly that.</p>
+    </div>
+
+    <div class="problem-grid reveal">
+      <div class="problem-card">
+        <span class="icon">🚕</span>
+        <h3>Surge pricing every morning</h3>
+        <p>Auto-rickshaws and app cabs exploit peak-hour demand. A 2 km ride can cost ₹150–300 — unaffordable for daily commuters, unpredictable for everyone.</p>
+      </div>
+      <div class="problem-card">
+        <span class="icon">⏱️</span>
+        <h3>Unreliable wait times</h3>
+        <p>Walking isn't viable, public buses don't reach residential lanes, and e-rickshaws are informal, untracked, and often overcrowded. The commute before the commute wastes 30–60 min daily.</p>
+      </div>
+      <div class="problem-card">
+        <span class="icon">🌫️</span>
+        <h3>Fragmented, polluting alternatives</h3>
+        <p>Most first-mile options run on old ICE vehicles with zero scheduling logic. Each rides emits while adding to traffic congestion — an environmental and infrastructure failure.</p>
+      </div>
+      <div class="problem-card">
+        <span class="icon">📉</span>
+        <h3>Metro adoption left on the table</h3>
+        <p>India has spent $40B building metro rails. Poor last-mile connectivity means ridership remains well below capacity — billions in public investment underutilized.</p>
+      </div>
+      <div class="problem-stat-block">
+        <div class="problem-stat"><div class="n">₹12,000</div><div class="d">Average annual first-mile spend per commuter</div></div>
+        <div class="problem-stat"><div class="n">67 min</div><div class="d">Average daily commute time in top 6 cities</div></div>
+        <div class="problem-stat"><div class="n">28%</div><div class="d">Metro utilization lost to poor last-mile access</div></div>
+        <div class="problem-stat"><div class="n">12M+</div><div class="d">Daily metro users in Delhi, Mumbai & Bengaluru</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── SOLUTION ────────── -->
+<section id="solution">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">The Solution</div>
+      <h2>Meet FlowBus —<br/><span class="accent">AI-powered</span> shuttles,<br/>on your schedule.</h2>
+    </div>
+
+    <div class="solution-layout">
+      <div class="solution-image reveal">
+        <div class="placeholder-inner">
+          <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" opacity="0.3"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>EV shuttle product visual — replace with image</span>
+        </div>
+        <div class="glow-dot"></div>
+      </div>
+
+      <div class="solution-features reveal">
+        <div class="sol-feature">
+          <div class="sol-icon">🤖</div>
+          <div>
+            <h4>AI-Dynamic Routing</h4>
+            <p>Our proprietary routing engine learns demand patterns by neighborhood, time, and season — adjusting routes in real time to minimize wait times and beat traffic.</p>
+          </div>
+        </div>
+        <div class="sol-feature">
+          <div class="sol-icon">⚡</div>
+          <div>
+            <h4>Guaranteed Seating in Premium EVs</h4>
+            <p>Riders book a confirmed seat — not a hope. Our fleet of air-conditioned electric minibuses delivers comfort, predictability, and dignity to daily commutes.</p>
+          </div>
+        </div>
+        <div class="sol-feature">
+          <div class="sol-icon">🌿</div>
+          <div>
+            <h4>Zero-Emission, Zero Guilt</h4>
+            <p>Every FlowBus ride is 100% electric. We help cities reduce peak-hour congestion and carbon footprints while delivering a premium commuter experience.</p>
+          </div>
+        </div>
+        <div class="sol-feature">
+          <div class="sol-icon">📍</div>
+          <div>
+            <h4>Neighborhood-to-Hub Coverage</h4>
+            <p>FlowBus integrates directly with metro rail timetables to ensure passengers catch their train — a true door-to-transit-hub experience across Bengaluru, Delhi & Mumbai.</p>
+          </div>
+        </div>
+        <div class="solution-quote">
+          "We aren't just solving the first-mile bottleneck — we're giving you your morning back."
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── HOW IT WORKS ────────── -->
+<section id="how">
+  <div class="container">
+    <div class="reveal" style="text-align:center; max-width:600px; margin:0 auto;">
+      <div class="section-tag">How It Works</div>
+      <h2 style="max-width:100%">Three steps to a <span class="accent">stress-free</span> commute</h2>
+      <p class="section-desc" style="margin:1rem auto 0;">From your doorstep to the metro platform — FlowBus makes the first and last mile effortless.</p>
+    </div>
+
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-icon">📱</div>
+        <h3>Book Your Seat</h3>
+        <p>Open the FlowBus app, select your nearest pickup point, and book a guaranteed seat on the next available shuttle — in under 10 seconds. Subscriptions or pay-per-ride available.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-icon">🛣️</div>
+        <h3>AI Routes Your Bus</h3>
+        <p>Our real-time routing engine dynamically clusters nearby riders, selects the optimal path to the transit hub, and sends live ETAs — no waiting, no detours.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-icon">🚇</div>
+        <h3>Board the Metro, Refreshed</h3>
+        <p>Arrive at the metro station on time, every time. No surge pricing. No crowded autos. Just a calm, comfortable ride that sets the right tone for your day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── MARKET ────────── -->
+<section id="market">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Market Opportunity</div>
+      <h2>A <span class="accent">trillion-rupee</span> market<br/>with no clear winner.</h2>
+      <p class="section-desc">India's urban mobility transformation is just beginning. The intersection of EV adoption, metro expansion, and the gig economy creates a once-in-a-decade opportunity.</p>
+    </div>
+
+    <div class="market-grid reveal">
+      <div class="market-card">
+        <div class="fig">53</div>
+        <div class="fig-label">Indian cities with active metro rail projects</div>
+      </div>
+      <div class="market-card">
+        <div class="fig">900M+</div>
+        <div class="fig-label">Projected urban population in India by 2035</div>
+      </div>
+      <div class="market-card">
+        <div class="fig">$8B</div>
+        <div class="fig-label">Indian EV commercial vehicle market by 2030</div>
+      </div>
+      <div class="market-card">
+        <div class="fig">3.2×</div>
+        <div class="fig-label">Metro ridership growth expected by 2030</div>
+      </div>
+    </div>
+
+    <div class="market-bottom reveal">
+      <div class="text">
+        <h3>Our Addressable Market</h3>
+        <p>Targeting 50+ metro-connected cities with 10M+ daily first-mile trips, FlowBus operates in a market that is growing structurally — driven by urbanization, EV policy tailwinds, and urban planning mandates.</p>
+      </div>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <div class="tam-pill"><div class="amount">₹2.8T</div><div class="label">TAM by 2030</div></div>
+        <div class="tam-pill" style="background:rgba(10,175,255,0.07);border-color:rgba(10,175,255,0.2);">
+          <div class="amount" style="color:var(--accent2);">₹420B</div><div class="label">SAM (Top 10 Cities)</div>
+        </div>
+        <div class="tam-pill" style="background:rgba(124,58,237,0.07);border-color:rgba(124,58,237,0.2);">
+          <div class="amount" style="color:#a78bfa;">₹48B</div><div class="label">SOM — 3 Year Target</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── WHY US ────────── -->
+<section id="why">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Why FlowBus</div>
+      <h2>Built different.<br/>By <span class="accent">design.</span></h2>
+      <p class="section-desc">Our competitive moat isn't just technology — it's the full-stack integration of AI routing, EV fleet management, and behavior-driven UX that no one else has cracked for Indian cities.</p>
+    </div>
+
+    <div class="why-grid reveal">
+      <div class="why-card">
+        <div class="badge">Tech Moat</div>
+        <h3>Proprietary AI Routing Engine</h3>
+        <p>Our demand-prediction model is trained on Indian traffic, festival calendars, and hyperlocal commute data — far more accurate than generic solutions adapted from Western markets.</p>
+      </div>
+      <div class="why-card">
+        <div class="badge">Network Effects</div>
+        <h3>Density Flywheel</h3>
+        <p>More riders → better clustering → shorter wait times → more riders. Our model improves with scale, making early market capture a durable advantage in each city.</p>
+      </div>
+      <div class="why-card">
+        <div class="badge">Regulatory Edge</div>
+        <h3>EV Policy Tailwind</h3>
+        <p>FAME-II subsidies, city-level EV mandates, and transit-integrated urban mobility plans align perfectly with FlowBus's fleet model — reducing our capex significantly.</p>
+      </div>
+      <div class="why-card">
+        <div class="badge">B2B Anchor</div>
+        <h3>Corporate Mobility Contracts</h3>
+        <p>Bulk corporate subscription contracts de-risk revenue from Day 1, providing guaranteed utilization rates before consumer demand reaches density thresholds.</p>
+      </div>
+      <div class="why-card">
+        <div class="badge">Data Asset</div>
+        <h3>Mobility Intelligence Layer</h3>
+        <p>FlowBus accumulates origin-destination data at a neighborhood level — a proprietary dataset that becomes a valuable strategic asset for city planners and smart city projects.</p>
+      </div>
+      <div class="why-card">
+        <div class="badge">Supply Side</div>
+        <h3>Asset-Light Fleet Model</h3>
+        <p>We don't own every bus. Our marketplace model enables registered EV operators to earn on our network — combining Uber's asset-light approach with WeWork's B2B backbone.</p>
+      </div>
+    </div>
+
+    <div class="why-vs reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>FlowBus</th>
+            <th>Auto / Cab Hailing</th>
+            <th>E-Rickshaw</th>
+            <th>DTC / BMTC Bus</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Predictable pricing</td>
+            <td class="yes">✓ Fixed fare</td>
+            <td class="no">✗ Surge pricing</td>
+            <td class="no">✗ Negotiated</td>
+            <td class="yes">✓ Fixed</td>
+          </tr>
+          <tr>
+            <td>Guaranteed seat</td>
+            <td class="yes">✓ Always</td>
+            <td class="yes">✓ Yes</td>
+            <td class="no">✗ Overcrowded</td>
+            <td class="no">✗ No</td>
+          </tr>
+          <tr>
+            <td>Zero emissions</td>
+            <td class="yes">✓ 100% EV</td>
+            <td class="no">✗ Mix</td>
+            <td class="no">✗ Mostly ICE</td>
+            <td class="no">✗ Mostly diesel</td>
+          </tr>
+          <tr>
+            <td>AI-optimised routing</td>
+            <td class="yes">✓ Real-time</td>
+            <td class="no">✗ No</td>
+            <td class="no">✗ No</td>
+            <td class="no">✗ Fixed route</td>
+          </tr>
+          <tr>
+            <td>Metro time-sync</td>
+            <td class="yes">✓ Integrated</td>
+            <td class="no">✗ No</td>
+            <td class="no">✗ No</td>
+            <td class="no">✗ No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── BUSINESS MODEL ────────── -->
+<section id="model">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Business Model</div>
+      <h2>Multiple monetisation<br/>streams. <span class="accent">High margins.</span></h2>
+      <p class="section-desc">FlowBus combines consumer subscriptions, B2B contracts, and platform revenue — creating a diversified, recurring revenue base from Day 1.</p>
+    </div>
+
+    <div class="model-grid reveal">
+      <div class="model-card featured">
+        <div class="type">Core Revenue</div>
+        <h3>Commuter Subscriptions</h3>
+        <p>Monthly and quarterly pass plans for daily commuters. Predictable revenue, lower churn, and built-in demand signals for route planning.</p>
+        <div class="price">₹999 <span>/ month avg</span></div>
+      </div>
+      <div class="model-card">
+        <div class="type">B2B Anchor</div>
+        <h3>Corporate Mobility Contracts</h3>
+        <p>Bulk employee commute programs sold directly to IT parks, SEZs, and large employers. High-value, long-term contracts that anchor route viability.</p>
+        <div class="price">₹2.2L <span>/ 100 employees / mo</span></div>
+      </div>
+      <div class="model-card">
+        <div class="type">Platform Take-Rate</div>
+        <h3>Operator Network Fees</h3>
+        <p>Third-party EV operators list on the FlowBus platform. We earn a 18–22% take rate on each ride — similar to Uber's marketplace model, but for shared shuttles.</p>
+        <div class="price">20% <span>platform take-rate</span></div>
+      </div>
+    </div>
+
+    <div class="model-unit-econ reveal">
+      <div class="unit-item"><div class="val">₹85</div><div class="label">Avg fare per ride</div></div>
+      <div class="unit-item"><div class="val">62%</div><div class="label">Gross margin at scale</div></div>
+      <div class="unit-item"><div class="val">8 mo</div><div class="label">Payback period per route</div></div>
+      <div class="unit-item"><div class="val">4.2×</div><div class="label">LTV:CAC ratio</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── TRACTION ────────── -->
+<section id="traction">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Traction</div>
+      <h2>Early signal.<br/><span class="accent">Strong conviction.</span></h2>
+      <p class="section-desc">Launched in Bengaluru in Q2 2024, FlowBus has demonstrated unit economics and product-market fit ahead of schedule.</p>
+    </div>
+
+    <div class="traction-layout">
+      <div class="traction-numbers reveal">
+        <div class="traction-num"><div class="n">12,400</div><div class="d">Active weekly riders</div></div>
+        <div class="traction-num"><div class="n">8</div><div class="d">Live routes in Bengaluru</div></div>
+        <div class="traction-num"><div class="n">94%</div><div class="d">On-time arrival rate</div></div>
+        <div class="traction-num"><div class="n">4.8★</div><div class="d">Average app rating (2,100+ reviews)</div></div>
+        <div class="traction-num"><div class="n">₹38L</div><div class="d">Monthly GMV run-rate</div></div>
+        <div class="traction-num"><div class="n">3</div><div class="d">Corporate clients signed</div></div>
+      </div>
+
+      <div class="traction-milestones reveal">
+        <h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;margin-bottom:1rem;">Key Milestones</h3>
+        <div class="milestone">
+          <div class="milestone-dot"></div>
+          <div>
+            <div class="milestone-date">Sep 2023</div>
+            <div class="milestone-text">Incorporated FlowBus. Built the first version of the AI routing engine with seed capital from founders.</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot"></div>
+          <div>
+            <div class="milestone-date">Jan 2024</div>
+            <div class="milestone-text">Pilot launched on 2 routes in Whitefield, Bengaluru. 600 riders in Month 1, 38% week-over-week growth.</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot"></div>
+          <div>
+            <div class="milestone-date">Apr 2024</div>
+            <div class="milestone-text">Expanded to 8 routes. Signed first corporate contract with a 2,200-employee IT firm in Electronic City.</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot"></div>
+          <div>
+            <div class="milestone-date">Aug 2024</div>
+            <div class="milestone-text">Crossed ₹1 Cr cumulative GMV. Achieved route-level positive contribution margin on 5 of 8 routes.</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot"></div>
+          <div>
+            <div class="milestone-date">Now</div>
+            <div class="milestone-text">Raising ₹12 Cr Seed round to launch in Delhi NCR and Mumbai, and scale to 40 routes by Q2 2025.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── TEAM ────────── -->
+<section id="team">
+  <div class="container">
+    <div class="reveal" style="text-align:center; max-width:600px; margin:0 auto;">
+      <div class="section-tag">The Team</div>
+      <h2 style="max-width:100%">Built by operators<br/>who <span class="accent">know mobility.</span></h2>
+      <p class="section-desc" style="margin:1rem auto 0;">Our founding team brings together deep expertise in logistics, EV technology, machine learning, and consumer product — with a shared obsession for Indian urban commuting.</p>
+    </div>
+
+    <div class="team-grid reveal">
+      <div class="team-card">
+        <div class="team-avatar">👤</div>
+        <h3>Arjun Mehta</h3>
+        <div class="role">CEO & Co-Founder</div>
+        <p class="bio">Ex-Rapido (City Head, Bengaluru). 7 years in urban mobility. IIT Bombay, MBA ISB.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👤</div>
+        <h3>Priya Nair</h3>
+        <div class="role">CTO & Co-Founder</div>
+        <p class="bio">Ex-Ola Electric (ML Platform Lead). Built routing systems serving 4M+ rides/day. IISc CS.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👤</div>
+        <h3>Siddharth Rao</h3>
+        <div class="role">COO & Co-Founder</div>
+        <p class="bio">Ex-Shuttl (Head of Operations). Scaled fleet ops across 12 Indian cities. XLRI Jamshedpur.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👤</div>
+        <h3>Meera Iyer</h3>
+        <div class="role">VP Product</div>
+        <p class="bio">Ex-Swiggy (Senior PM). Consumer product expert with 3 zero-to-one launches. IIM Ahmedabad.</p>
+      </div>
+    </div>
+
+    <div class="team-investors reveal">
+      <p>Backed &amp; advised by</p>
+      <div class="investor-logos">
+        <div class="investor-logo">Blume Ventures</div>
+        <div class="investor-logo">Stellaris VP</div>
+        <div class="investor-logo">Climate Angels Network</div>
+        <div class="investor-logo">IAN Fund</div>
+        <div class="investor-logo">Ex-Ola / Rapido Executives</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── CTA ────────── -->
+<section id="cta">
+  <div class="cta-glow"></div>
+  <div class="container" style="position:relative;">
+    <div class="reveal">
+      <div class="section-tag" style="justify-content:center;">Invest in FlowBus</div>
+      <h2 style="max-width:700px; margin:0 auto 1rem; text-align:center;">
+        Be part of India's<br/><span class="accent">mobility revolution.</span>
+      </h2>
+      <p>We're raising a ₹12 Crore seed round to expand FlowBus to Delhi NCR and Mumbai, grow to 40 routes, and deploy 200 EV shuttles by Q2 2025. Spots are limited.</p>
+      <div class="cta-actions">
+        <a href="mailto:invest@flowbus.in" class="btn-primary">Request Investor Deck</a>
+        <a href="mailto:arjun@flowbus.in" class="btn-secondary">Schedule a Call</a>
+      </div>
+      <div class="cta-contact">
+        <span>Questions? Reach us at</span>
+        <a href="mailto:invest@flowbus.in">invest@flowbus.in</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── FOOTER ────────── -->
+<footer>
+  <a href="#" class="footer-logo">Flow<span>Bus</span></a>
+  <p>© 2024 FlowBus Technologies Pvt. Ltd. · Bengaluru, India</p>
+  <div class="footer-links">
+    <a href="#problem">Problem</a>
+    <a href="#solution">Solution</a>
+    <a href="#market">Market</a>
+    <a href="#cta">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav shrink on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+      nav.style.padding = '0.8rem 5vw';
+    } else {
+      nav.style.padding = '1.2rem 5vw';
+    }
+  });
+</script>
+</body>
+</html>
